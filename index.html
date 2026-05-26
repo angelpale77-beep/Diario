@@ -126,7 +126,7 @@
 </div>
 
 <script>
-    // Solo guardamos estrictamente los números de los días y sus fechas históricas correspondientes
+    // Se añade la tilde a los textos visuales de la historia
     const cronologia = [
         { viaje: "Día 1", historia: "20 de septiembre de 1519" },
         { viaje: "Día 194", historia: "1 de abril de 1520" },
@@ -158,8 +158,9 @@
             return;
         }
 
+        // Si la fecha actual supera el fin del evento (3 de junio en adelante)
         if (fechaActual > fechaFin) {
-            pantalla.innerHTML = "<div class='fuera-rango'>⚓ El viaje ha finalizado.<br><br>La expedición ha completado la vuelta al mundo y la bitácora está cerrada.</div>";
+            pantalla.innerHTML = "<div class='fuera-rango'>⚓ El viaje ha finalizado.<br><br>La expedición ha completado con éxito la vuelta al mundo. Gracias por acompañar a la tripulación en esta gran travesía. La bitácora ha quedado sellada para la historia.</div>";
             return;
         }
 
@@ -174,15 +175,15 @@
         if (indiceDia >= 0 && indiceDia < cronologia.length) {
             const datosHoy = cronologia[indiceDia];
 
-            // Asignar los textos de forma directa y limpia
-            diaActualElement.innerText = `Dia ${numeroDiaSemana}`;
+            // Asignar los textos de forma directa y limpia (con tilde)
+            diaActualElement.innerText = `Día ${numeroDiaSemana}`;
             diaViajeElement.innerText = datosHoy.viaje;
             fechaViajeElement.innerText = datosHoy.historia;
 
-            // Nombre de archivo: Dia1.mp3, Dia2.mp3...
+            // Nombre de archivo manteniendo "Dia" sin tilde estrictamente para el archivo .mp3
             const archivoAudio = `Dia${numeroDiaSemana}.mp3`;
 
-            // Botón de reproducción integrado
+            // Botón de reproducción integrado (con tilde en el texto visual del botón)
             audioZone.innerHTML = `
                 <button class="btn-audio" onclick="reproducirAudio()">Haz click aquí para escuchar el Día ${numeroDiaSemana}</button>
                 <audio id="reproductor" src="${archivoAudio}"></audio>
