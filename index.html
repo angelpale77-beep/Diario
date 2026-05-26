@@ -1,1 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de la Primera Vuelta al Mundo</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #f4eae1;
+            color: #3e2723;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .diario-container {
+            max-width: 600px;
+            background: #fffdf9;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border: 2px solid #d7ccc8;
+            text-align: center;
+        }
+        h1 {
+            color: #5d4037;
+            border-bottom: 2px dashed #a1887f;
+            padding-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        .meta-info {
+            font-style: italic;
+            color: #795548;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .contenido {
+            text-align: justify;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            background: #faf6f0;
+            padding: 15px;
+            border-left: 4px solid #8d6e63;
+        }
+        .audio-zone {
+            margin-top: 20px;
+        }
+        .btn-audio {
+            background-color: #8d6e63;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-audio:hover {
+            background-color: #5d4037;
+        }
+        audio {
+            margin-top: 15px;
+            width: 100%;
+        }
+        .fuera-rango {
+            font-size: 1.2rem;
+            color: #7c4dff;
+            font-weight: bold;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+<body>
 
+<div class="diario-container">
+    <h1>Diario de a Bordo</h1>
+    <div id="pantalla-juego">
+        <h2 id="titulo-viaje">Cargando bitácora...</h2>
+        <div class="meta-info" id="meta-viaje"></div>
+        <div class="contenido" id="texto-viaje"></div>
+        <div class="audio-zone" id="zona-audio"></div>
+    </div>
+</div>
+
+<script>
+    // Configuración de los datos del guion mapeados por los días de nuestra semana (27 mayo = índice 0)
+    const diarioViaje = [
+        {
+            diaViaje: "Día 1 del viaje: La gran partida (Por Magallanes)",
+            fechaHistorica: "20 de septiembre de 1519",
+            localizacion: "Sanlúcar de Barrameda, España.",
+            texto: "Por fin soltamos amarras. Dejamos atrás las costas españolas con cinco naos y 239 hombres. El rey Carlos I ha confiado en mi plan para encontrar el paso secreto hacia las Islas de las Especias navegando hacia el oeste. Sé que muchos capitanes españoles me miran con desconfianza por ser portugués, pero el mar pondrá a cada uno en su sitio. Nos dirigimos hacia lo desconocido."
+        },
+        {
+            diaViaje: "Día 194 del viaje: El motín de San Julián (Por Elcano)",
+            fechaHistorica: "1 de abril de 1520",
+            localizacion: "Puerto de San Julián, Patagonia (Argentina).",
+            texto: "Llevamos casi doscientos días navegando. El frío es insoportable en este maldito rincón del mundo y las raciones escasean. Magallanes nos está arrastrando a la ruina. Varios capitanes y yo hemos decidido plantarle cara; no podemos seguir navegando a ciegas hacia el sur polar. Exigimos cambiar el rumbo. El ambiente en el barco es tenso, la rebelión está en marcha y veremos si el capitán general cede o decide usar la fuerza."
+        },
+        {
+            diaViaje: "Día 397 del viaje: El laberinto encontrado (Por Magallanes)",
+            fechaHistorica: "21 de octubre de 1520",
+            localizacion: "El cabo de las Vírgenes (Chile).",
+            texto: "¡Lo hemos encontrado! Más de un año de viaje y la persistencia da sus frutos. Tras aplastar el motín y perder una nave, hemos avistado una apertura en la costa que parece adentrarse en la tierra. Las aguas son profundas y las corrientes fuertes. He mandado a dos naos a explorar el canal. Si este es el paso que conecta el Atlántico con el Gran Mar del Sur, habremos hecho historia. Lo llamaré el Estrecho de Todos los Santos."
+        },
+        {
+            diaViaje: "Día 455 del viaje: El infierno del Pacífico (Por Elcano)",
+            fechaHistorica: "18 de diciembre de 1520",
+            localizacion: "Océano Pacífico Central.",
+            texto: "El mar que Magallanes llamó 'Pacífico' es una prisión interminable. Llevamos meses sin ver tierra firme. El escorbuto nos está devorando las encías y los hombres mueren a puñados. Ya no queda comida: estamos pagando media moneda de plata por una rata y comiendo el cuero de los mástiles remojado en agua de mar. Magallanes se mantiene firme, pero nos está llevando a un cementerio flotante."
+        },
+        {
+            diaViaje: "Día 585 del viaje: La caída del líder - Punto de separación (Por Elcano)",
+            fechaHistorica: "27 de abril de 1521",
+            localizacion: "Isla de Mactán, Filipinas.",
+            texto: "El desastre absoluto. Magallanes se ha confiado demasiado tras casi seiscientos días de expedición. Quiso demostrar el poder de nuestras armas apoyando a un rey local y desembarcó en la playa con apenas 60 hombres contra miles de nativos liderados por el jefe Lapulapu. Lo hemos visto caer herido en el agua, rodeado y asaeteado. Ha muerto en la orilla. La expedición se queda sin su cabeza. Ahora estamos solos, lejos de casa y con las tripulaciones diezmadas."
+        },
+        {
+            diaViaje: "Día 823 del viaje: Elcano toma el mando del regreso (Por Elcano)",
+            fechaHistorica: "21 de diciembre de 1521",
+            localizacion: "Isla de Tidore, Las Molucas (Indonesia).",
+            texto: "El destino del viaje descansa sobre mis hombros. Hemos cargado la nao 'Victoria' hasta los topes con el clavo de olor que vinimos a buscar. La otra nave superviviente, la 'Trinidad', hace aguas y se queda atrás para reparar; aquí nos separamos definitivamente de nuestros compañeros. Solo quedamos 60 hombres en mi barco. He tomado una decisión arriesgada: no volveremos por donde vinimos. Navegaremos hacia el oeste, cruzando el territorio prohibido por los portugueses en el Índico. Es todo o nada."
+        },
+        {
+            diaViaje: "Día 1082 del viaje: Los dieciocho héroes (Por Elcano)",
+            fechaHistorica: "6 de septiembre de 1522",
+            localizacion: "Sanlúcar de Barrameda, España.",
+            texto: "¡Hemos regresado! Mil ochenta y dos días después, la nao 'Victoria' ha atracado en el mismo puerto del que partió. Parecemos fantasmas vivientes: flacos, harapientos y exhaustos. De los más de 200 que salimos, solo 18 hombres hemos cruzado esta pasarela hoy. Pero lo hemos logrado. Navegando siempre hacia el oeste, hemos descubierto la verdadera inmensidad de la Tierra y, casi sin buscarlo, le hemos dado la vuelta al mundo."
+        }
+    ];
+
+    function inicializarDiario() {
+        // Elementos del DOM
+        const tituloElement = document.getElementById('titulo-viaje');
+        const metaElement = document.getElementById('meta-viaje');
+        const textoElement = document.getElementById('texto-viaje');
+        const audioZone = document.getElementById('zona-audio');
+        const pantalla = document.getElementById('pantalla-juego');
+
+        // Configuración de fechas límites (en UTC o local según prefieras, aquí se evalúa en hora local del navegador)
+        const fechaActual = new Date();
+        
+        // Descomenta la siguiente línea para simular un día específico de esa semana si quieres probarlo antes de tiempo:
+        // const fechaActual = new Date(2026, 4, 29); // Recuerda: Enero es 0, Mayo es 4. Aquí probarías el 29 de Mayo.
+
+        const fechaInicio = new Date(2026, 4, 27, 0, 0, 0); // 27 de Mayo 2026
+        const fechaFin = new Date(2026, 5, 3, 23, 59, 59);   // 3 de Junio 2026 (Junio es mes 5)
+
+        // Si entras antes del 27 de mayo
+        if (fechaActual < fechaInicio) {
+            pantalla.innerHTML = "<div class='fuera-rango'>🗺️ La gran aventura aún no ha comenzado... Las naos están preparándose en el puerto de Sanlúcar. Vuelve a partir del 27 de mayo.</div>";
+            return;
+        }
+
+        // Si entras después del 3 de junio
+        if (fechaActual > fechaFin) {
+            pantalla.innerHTML = "<div class='fuera-rango'>⚓ La expedición ya ha finalizado. La nao Victoria completó su viaje de regreso con éxito. Gracias por seguir nuestra ruta.</div>";
+            return;
+        }
+
+        // Calcular en qué día de la semana del evento estamos (Día 1, Día 2, etc.)
+        // Se calcula la diferencia de milisegundos y se pasa a días enteros.
+        const unDiaEnMs = 24 * 60 * 60 * 1000;
+        
+        // Ponemos a cero las horas para comparar limpiamente los días naturales transcurridos
+        const inicioLimpio = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
+        const actualLimpio = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActual.getDate());
+        
+        const indiceDia = Math.floor((actualLimpio - inicioLimpio) / unDiaEnMs); 
+        const numeroDiaSemanaEventos = indiceDia + 1; // 27 mayo = Dia1, 28 mayo = Dia2...
+
+        // Seguridad por si ocurre un desfase extraño en los índices
+        if (indiceDia >= 0 && indiceDia < diarioViaje.length) {
+            const datosHoy = diarioViaje[indiceDia];
+
+            // Renderizar la información del viaje correspondiente
+            tituloElement.innerText = datosHoy.diaViaje;
+            metaElement.innerText = `Fecha: ${datosHoy.fechaHistorica} | Localización: ${datosHoy.localizacion}`;
+            textoElement.innerText = datosHoy.texto;
+
+            // Renderizar el sistema de audio dinámico solicitado (Dia1.mp3, Dia2.mp3, etc.)
+            const nombreArchivoAudio = `Dia${numeroDiaSemanaEventos}.mp3`;
+            
+            audioZone.innerHTML = `
+                <button class="btn-audio" onclick="reproducirAudio()">Haz click aquí para escuchar el Día ${numeroDiaSemanaEventos}</button>
+                <audio id="reproductor" src="${nombreArchivoAudio}"></audio>
+            `;
+        }
+    }
+
+    function reproducirAudio() {
+        const audio = document.getElementById('reproductor');
+        if (audio) {
+            audio.play().catch(error => {
+                console.log("El navegador bloqueó la reproducción automática. Se requiere interacción del usuario.", error);
+            });
+        }
+    }
+
+    // Ejecutar al cargar la página
+    window.onload = inicializarDiario;
+</script>
+
+</body>
+</html>
